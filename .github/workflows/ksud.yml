@@ -310,8 +310,8 @@ jobs:
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
           cargo build --target armv7-linux-androideabi --release --manifest-path ./userspace/ksud/Cargo.toml
           ARM_KSUD=userspace/ksud/target/armv7-linux-androideabi/release/ksud
-          llvm-readelf -h "$ARM_KSUD" | grep -q 'Class:.*ELF32'
-          llvm-readelf -h "$ARM_KSUD" | grep -q 'Machine:.*ARM'
+          $LLVM_BIN/llvm-readelf -h "$ARM_KSUD" | grep -q 'Class:.*ELF32'
+          $LLVM_BIN/llvm-readelf -h "$ARM_KSUD" | grep -q 'Machine:.*ARM'
         else
           CROSS_NO_WARNINGS=0 cross build --target ${{ inputs.target }} --release --manifest-path ./userspace/ksud/Cargo.toml
         fi
