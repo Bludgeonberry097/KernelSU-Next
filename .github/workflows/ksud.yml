@@ -83,7 +83,11 @@ jobs:
           -e 's|^CONFIG_EXTRA_LDFLAGS=.*|CONFIG_EXTRA_LDFLAGS=""|' \
           -e 's|^CONFIG_EXTRA_LDLIBS=.*|CONFIG_EXTRA_LDLIBS=""|' \
           -e 's/^# CONFIG_PIE is not set$/CONFIG_PIE=y/' \
-          -e 's/^CONFIG_(LOADFONT|SETFONT|CONSPY|HOSTID|LOGNAME)=y$/# CONFIG_\\1 is not set/' \
+          -e 's/^CONFIG_LOADFONT=y$/# CONFIG_LOADFONT is not set/' \
+          -e 's/^CONFIG_SETFONT=y$/# CONFIG_SETFONT is not set/' \
+          -e 's/^CONFIG_CONSPY=y$/# CONFIG_CONSPY is not set/' \
+          -e 's/^CONFIG_HOSTID=y$/# CONFIG_HOSTID is not set/' \
+          -e 's/^CONFIG_LOGNAME=y$/# CONFIG_LOGNAME is not set/' \
           "$BUSYBOX_DIR/.config"
         make -C "$BUSYBOX_DIR" ARCH=arm oldconfig </dev/null
         make -C "$BUSYBOX_DIR" ARCH=arm -j"$(nproc)" \
