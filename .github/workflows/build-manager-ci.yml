@@ -28,6 +28,10 @@ on:
   workflow_call:
   workflow_dispatch:
 
+concurrency:
+  group: build-manager-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-lkm:
     uses: ./.github/workflows/build-lkm.yml
