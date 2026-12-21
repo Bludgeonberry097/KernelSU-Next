@@ -160,6 +160,16 @@ jobs:
       - name: Build with Gradle
         run: ./gradlew clean assembleRelease
 
+      - name: Verify ARMv7 ksud in APK
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)
+          test -n "$APK"
+          unzip -Z1 "$APK" | grep -qx 'lib/armeabi-v7a/libksud.so'
+          unzip -p "$APK" lib/armeabi-v7a/libksud.so > "$RUNNER_TEMP/ksud-armv7"
+          readelf -h "$RUNNER_TEMP/ksud-armv7" | grep -q 'Class:.*ELF32'
+          readelf -h "$RUNNER_TEMP/ksud-armv7" | grep -q 'Machine:.*ARM'
+
       - name: Upload build artifact
         uses: actions/upload-artifact@v7
         if: ${{ ( github.event_name != 'pull_request' && (github.ref == 'refs/heads/dev' )) || github.ref_type == 'tag' }}
