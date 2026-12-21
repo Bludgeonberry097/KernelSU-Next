@@ -96,9 +96,9 @@ jobs:
             block = source[start:end]
             if "struct in6_ifreq" not in block or "};" not in block:
                 raise SystemExit(f"{filename}: unexpected in6_ifreq block layout")
-            replacement = (start_marker.split("\\n", 1)[0] + "\\n"
-                           "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\\n"
-                           + end_marker + "\\n")
+            replacement = (start_marker.split("\n", 1)[0] + "\n"
+                           "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\n"
+                           + end_marker + "\n")
 
         remove_local_in6_ifreq(
             "ifconfig.c",
