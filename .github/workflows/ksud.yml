@@ -99,6 +99,7 @@ jobs:
             replacement = (start_marker.split("\n", 1)[0] + "\n"
                            "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\n"
                            + end_marker + "\n")
+            path.write_text(source[:start] + replacement + source[end + len(end_marker):])
 
         remove_local_in6_ifreq(
             "ifconfig.c",
