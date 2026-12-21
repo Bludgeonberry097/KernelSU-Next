@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/build-manager.yml'
       - '.github/workflows/build-lkm.yml'
+      - '.github/workflows/ddk-lkm-ksu.yml'
+      - '.github/workflows/ddk-lkm-susfs.yml'
       - '.github/workflows/ksud.yml'
       - '.github/workflows/ksuinit.yml'
       - 'manager/**'
@@ -16,6 +18,8 @@ on:
     paths:
       - '.github/workflows/build-manager.yml'
       - '.github/workflows/build-lkm.yml'
+      - '.github/workflows/ddk-lkm-ksu.yml'
+      - '.github/workflows/ddk-lkm-susfs.yml'
       - '.github/workflows/ksud.yml'
       - 'manager/**'
       - 'kernel/**'
