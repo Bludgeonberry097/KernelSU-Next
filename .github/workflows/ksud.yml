@@ -191,6 +191,8 @@ jobs:
         set_busybox_option SH_IS_ASH y
         set_busybox_option IPCRM n
         set_busybox_option IPCS n
+        set_busybox_option SWAPON n
+        set_busybox_option SWAPOFF n
         set_busybox_option FSCK_MINIX n
         set_busybox_option ADJTIMEX n
         set_busybox_option LOADFONT n
@@ -218,6 +220,8 @@ jobs:
         ! grep -qx 'CONFIG_FSCK_MINIX=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_IPCRM=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_IPCS=y' "$BUSYBOX_DIR/.config"
+        ! grep -qx 'CONFIG_SWAPON=y' "$BUSYBOX_DIR/.config"
+        ! grep -qx 'CONFIG_SWAPOFF=y' "$BUSYBOX_DIR/.config"
         make -C "$BUSYBOX_DIR" ARCH=arm -j"$(nproc)" \
           CC="$CLANG" LD="$CLANG" \
           AR="$LLVM_BIN/llvm-ar" NM="$LLVM_BIN/llvm-nm" \
