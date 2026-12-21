@@ -101,6 +101,8 @@ jobs:
         set_busybox_option SHA256_HWACCEL n
         set_busybox_option HOSTID n
         set_busybox_option LOGNAME n
+        set_busybox_option FEATURE_WTMP n
+        set_busybox_option FEATURE_SYNC_FANCY n
         set_busybox_option LOADFONT n
         set_busybox_option SETFONT n
         set_busybox_option CONSPY n
