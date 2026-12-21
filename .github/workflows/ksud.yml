@@ -96,8 +96,8 @@ jobs:
             block = source[start:end]
             if "struct in6_ifreq" not in block or "};" not in block:
                 raise SystemExit(f"{filename}: unexpected in6_ifreq block layout")
-            replacement = (start_marker.split("\\n", 1)[0] + "\\n"
-                           "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\\n")
+            replacement = (start_marker.split("\n", 1)[0] + "\n"
+                           "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\n")
             path.write_text(source[:start] + replacement + source[end:])
 
         remove_local_in6_ifreq(
@@ -113,7 +113,6 @@ jobs:
         PY
         ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/ifconfig.c"
         ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/interface.c"
-        ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/ifconfig.c"
 
         # Generate the configuration using this exact BusyBox release's Kconfig.
         # The bundled android_ndk_defconfig is from BusyBox 1.24 and is stale.
