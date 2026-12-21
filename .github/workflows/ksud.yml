@@ -78,27 +78,41 @@ jobs:
         # The Android NDK already declares struct in6_ifreq in linux/ipv6.h;
         # BusyBox 1.37.0 redundantly declares it in ifconfig.c. Keep IPv6
         # enabled and remove only the duplicate local declaration.
-        python3 - "$BUSYBOX_DIR/networking/ifconfig.c" <<'PY'
+        python3 - "$BUSYBOX_DIR/networking" <<'PY'
         from pathlib import Path
         import sys
 
-        path = Path(sys.argv[1])
-        source = path.read_text()
-        marker = "#if ENABLE_FEATURE_IPV6\nstruct in6_ifreq {"
-        start = source.find(marker)
-        if start < 0:
-                raise SystemExit("BusyBox ifconfig in6_ifreq declaration not found")
-        end = source.find("#endif", start)
-        if end < 0:
-                raise SystemExit("BusyBox ifconfig IPv6 guard terminator not found")
-        block = source[start:end]
-        if "struct in6_ifreq" not in block or "};" not in block:
-                raise SystemExit("Unexpected BusyBox in6_ifreq declaration layout")
-        replacement = ("#if ENABLE_FEATURE_IPV6\n"
-                       "/* struct in6_ifreq comes from Android NDK linux/ipv6.h. */\n"
-                       "#endif")
-        path.write_text(source[:start] + replacement + source[end + len("#endif"):])
+        root = Path(sys.argv[1])
+
+        def remove_local_in6_ifreq(filename, start_marker, end_marker):
+            path = root / filename
+            source = path.read_text()
+            start = source.find(start_marker)
+            if start < 0:
+                raise SystemExit(f"{filename}: in6_ifreq declaration start not found")
+            end = source.find(end_marker, start)
+            if end < 0:
+                raise SystemExit(f"{filename}: in6_ifreq declaration end not found")
+            block = source[start:end]
+            if "struct in6_ifreq" not in block or "};" not in block:
+                raise SystemExit(f"{filename}: unexpected in6_ifreq block layout")
+            replacement = (start_marker.split("\\n", 1)[0] + "\\n"
+                           "/* struct in6_ifreq is declared by Android NDK linux/ipv6.h. */\\n")
+            path.write_text(source[:start] + replacement + source[end:])
+
+        remove_local_in6_ifreq(
+            "ifconfig.c",
+            "#if ENABLE_FEATURE_IPV6\\nstruct in6_ifreq {",
+            "#endif",
+        )
+        remove_local_in6_ifreq(
+            "interface.c",
+            "#ifdef HAVE_AFINET6\\n# ifndef _LINUX_IN6_H",
+            "#endif /* HAVE_AFINET6 */",
+        )
         PY
+        ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/ifconfig.c"
+        ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/interface.c"
         ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/ifconfig.c"
 
         # Generate the configuration using this exact BusyBox release's Kconfig.
