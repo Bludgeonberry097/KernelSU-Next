@@ -18,6 +18,10 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: armv7-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-armv7-ksud:
     name: Build ARMv7 ksud (reuse existing LKM artifacts)
