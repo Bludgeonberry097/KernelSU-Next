@@ -31,6 +31,12 @@ jobs:
               fi
           done
 
+      - name: Verify ARMv7 release payload
+        run: |
+          set -euo pipefail
+          test -s ksud/ksud-armv7-linux-androideabi
+          echo "ARMv7 ksud payload is present"
+
       - name: Rename LKM artifacts
         run: |
           for f in ./*android*-lkm/*_kernelsu.ko; do
