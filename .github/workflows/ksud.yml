@@ -37,16 +37,20 @@ jobs:
     - name: Download artifacts
       uses: actions/download-artifact@v7
     
-    - name: Prepare ksu LKM fies
+    - name: Prepare ksu LKM files
       if: ${{ inputs.pack_lkm }}
       run: |
+        mkdir -p ./userspace/ksud/bin/arm
         cp aarch64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/aarch64/
+        cp aarch64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/arm/
         cp x86_64-android*-ksu-lkm/*_kernelsu.ko ./userspace/ksud/bin/x86_64/
 
-    - name: Prepare susfs LKM fies
+    - name: Prepare susfs LKM files
       if: ${{ inputs.pack_lkm }}
       run: |
+        mkdir -p ./userspace/ksud/bin/arm
         cp aarch64-android*-susfs-lkm/*_susfs_guard_lkm.ko ./userspace/ksud/bin/aarch64/
+        cp aarch64-android*-susfs-lkm/*_susfs_guard_lkm.ko ./userspace/ksud/bin/arm/
 
     - name: Prepare ksuinit
       if: ${{ inputs.pack_ksuinit }}
@@ -71,17 +75,19 @@ jobs:
           --output "$RUNNER_TEMP/busybox-$BUSYBOX_VERSION.tar.bz2"
         tar -xjf "$RUNNER_TEMP/busybox-$BUSYBOX_VERSION.tar.bz2" -C "$RUNNER_TEMP"
         BUSYBOX_DIR="$RUNNER_TEMP/busybox-$BUSYBOX_VERSION"
-        make -C "$BUSYBOX_DIR" defconfig
+        make -C "$BUSYBOX_DIR" ARCH=arm defconfig
         sed -i 's/^CONFIG_STATIC=y$/# CONFIG_STATIC is not set/' "$BUSYBOX_DIR/.config"
-        make -C "$BUSYBOX_DIR" oldconfig </dev/null
-        make -C "$BUSYBOX_DIR" -j"$(nproc)" \
+        make -C "$BUSYBOX_DIR" ARCH=arm oldconfig </dev/null
+        make -C "$BUSYBOX_DIR" ARCH=arm -j"$(nproc)" \
           CC="$CLANG" LD="$CLANG" \
           AR="$LLVM_BIN/llvm-ar" NM="$LLVM_BIN/llvm-nm" \
           STRIP="$LLVM_BIN/llvm-strip" HOSTCC=cc
         mkdir -p "$GITHUB_WORKSPACE/userspace/ksud/bin/arm"
         cp "$BUSYBOX_DIR/busybox" "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox"
+        chmod 755 "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox"
         "$LLVM_BIN/llvm-readelf" -h "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox" | grep -q 'Class:.*ELF32'
         "$LLVM_BIN/llvm-readelf" -h "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox" | grep -q 'Machine:.*ARM'
+        test -n "$(find "$GITHUB_WORKSPACE/userspace/ksud/bin/arm" -maxdepth 1 -name '*_kernelsu.ko' -print -quit)"
 
     - name: Setup rustup
       run: |
@@ -140,6 +146,9 @@ jobs:
           BUILTINS="$($CLANG --print-resource-dir)/lib/linux/libclang_rt.builtins-arm-android.a"
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
           cargo build --target armv7-linux-androideabi --release --manifest-path ./userspace/ksud/Cargo.toml
+          ARM_KSUD=userspace/ksud/target/armv7-linux-androideabi/release/ksud
+          llvm-readelf -h "$ARM_KSUD" | grep -q 'Class:.*ELF32'
+          llvm-readelf -h "$ARM_KSUD" | grep -q 'Machine:.*ARM'
         else
           CROSS_NO_WARNINGS=0 cross build --target ${{ inputs.target }} --release --manifest-path ./userspace/ksud/Cargo.toml
         fi
