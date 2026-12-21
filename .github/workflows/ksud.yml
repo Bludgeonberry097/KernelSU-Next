@@ -102,12 +102,12 @@ jobs:
 
         remove_local_in6_ifreq(
             "ifconfig.c",
-            "#if ENABLE_FEATURE_IPV6\\nstruct in6_ifreq {",
+            "#if ENABLE_FEATURE_IPV6\nstruct in6_ifreq {",
             "#endif",
         )
         remove_local_in6_ifreq(
             "interface.c",
-            "#ifdef HAVE_AFINET6\\n# ifndef _LINUX_IN6_H",
+            "#ifdef HAVE_AFINET6\n# ifndef _LINUX_IN6_H",
             "#endif /* HAVE_AFINET6 */",
         )
         PY
