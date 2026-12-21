@@ -233,7 +233,7 @@ impl SigchldBlock {
             }
             let timeout = libc::timespec {
                 tv_sec: remaining.as_secs() as libc::time_t,
-                tv_nsec: remaining.subsec_nanos().into(),
+                tv_nsec: remaining.subsec_nanos().try_into().expect("subsec_nanos fits tv_nsec"),
             };
             // SIGCHLD stays blocked between waitpid and sigtimedwait to avoid lost wakeups.
             if unsafe {
