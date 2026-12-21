@@ -75,8 +75,15 @@ jobs:
           --output "$RUNNER_TEMP/busybox-$BUSYBOX_VERSION.tar.bz2"
         tar -xjf "$RUNNER_TEMP/busybox-$BUSYBOX_VERSION.tar.bz2" -C "$RUNNER_TEMP"
         BUSYBOX_DIR="$RUNNER_TEMP/busybox-$BUSYBOX_VERSION"
-        make -C "$BUSYBOX_DIR" ARCH=arm defconfig
-        sed -i 's/^CONFIG_STATIC=y$/# CONFIG_STATIC is not set/' "$BUSYBOX_DIR/.config"
+        cp "$BUSYBOX_DIR/configs/android_ndk_defconfig" "$BUSYBOX_DIR/.config"
+        sed -i -E \
+          -e 's|^CONFIG_CROSS_COMPILER_PREFIX=.*|CONFIG_CROSS_COMPILER_PREFIX=""|' \
+          -e 's|^CONFIG_SYSROOT=.*|CONFIG_SYSROOT=""|' \
+          -e 's|^CONFIG_EXTRA_CFLAGS=.*|CONFIG_EXTRA_CFLAGS=""|' \
+          -e 's|^CONFIG_EXTRA_LDFLAGS=.*|CONFIG_EXTRA_LDFLAGS=""|' \
+          -e 's|^CONFIG_EXTRA_LDLIBS=.*|CONFIG_EXTRA_LDLIBS=""|' \
+          -e 's/^CONFIG_(LOADFONT|SETFONT|CONSPY|HOSTID|LOGNAME)=y$/# CONFIG_\\1 is not set/' \
+          "$BUSYBOX_DIR/.config"
         make -C "$BUSYBOX_DIR" ARCH=arm oldconfig </dev/null
         make -C "$BUSYBOX_DIR" ARCH=arm -j"$(nproc)" \
           CC="$CLANG" LD="$CLANG" \
