@@ -87,13 +87,13 @@ jobs:
         marker = "#if ENABLE_FEATURE_IPV6\nstruct in6_ifreq {"
         start = source.find(marker)
         if start < 0:
-            raise SystemExit("BusyBox ifconfig in6_ifreq declaration not found")
+                raise SystemExit("BusyBox ifconfig in6_ifreq declaration not found")
         end = source.find("#endif", start)
         if end < 0:
-            raise SystemExit("BusyBox ifconfig IPv6 guard terminator not found")
+                raise SystemExit("BusyBox ifconfig IPv6 guard terminator not found")
         block = source[start:end]
         if "struct in6_ifreq" not in block or "};" not in block:
-            raise SystemExit("Unexpected BusyBox in6_ifreq declaration layout")
+                raise SystemExit("Unexpected BusyBox in6_ifreq declaration layout")
         replacement = ("#if ENABLE_FEATURE_IPV6\n"
                        "/* struct in6_ifreq comes from Android NDK linux/ipv6.h. */\n"
                        "#endif")
