@@ -52,8 +52,8 @@ jobs:
     - name: Verify cached KernelSU modules
       if: steps.ksu-module-cache.outputs.cache-hit == 'true'
       run: |
-        test -s "out/aarch64/${{ inputs.kmi }}_kernelsu.ko"
-        test -s "out/x86_64/${{ inputs.kmi }}_kernelsu.ko"
+        test -s "/github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko"
+        test -s "/github/workspace/out/x86_64/${{ inputs.kmi }}_kernelsu.ko"
 
     - name: Build kernelsu.ko
       if: steps.ksu-module-cache.outputs.cache-hit != 'true'
