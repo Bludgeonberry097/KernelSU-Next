@@ -82,6 +82,7 @@ jobs:
           -e 's|^CONFIG_EXTRA_CFLAGS=.*|CONFIG_EXTRA_CFLAGS=""|' \
           -e 's|^CONFIG_EXTRA_LDFLAGS=.*|CONFIG_EXTRA_LDFLAGS=""|' \
           -e 's|^CONFIG_EXTRA_LDLIBS=.*|CONFIG_EXTRA_LDLIBS=""|' \
+          -e 's/^# CONFIG_PIE is not set$/CONFIG_PIE=y/' \
           -e 's/^CONFIG_(LOADFONT|SETFONT|CONSPY|HOSTID|LOGNAME)=y$/# CONFIG_\\1 is not set/' \
           "$BUSYBOX_DIR/.config"
         make -C "$BUSYBOX_DIR" ARCH=arm oldconfig </dev/null
@@ -94,6 +95,7 @@ jobs:
         chmod 755 "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox"
         "$LLVM_BIN/llvm-readelf" -h "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox" | grep -q 'Class:.*ELF32'
         "$LLVM_BIN/llvm-readelf" -h "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox" | grep -q 'Machine:.*ARM'
+        "$LLVM_BIN/llvm-readelf" -h "$GITHUB_WORKSPACE/userspace/ksud/bin/arm/busybox" | grep -q 'Type:.*DYN'
         test -n "$(find "$GITHUB_WORKSPACE/userspace/ksud/bin/arm" -maxdepth 1 -name '*_kernelsu.ko' -print -quit)"
 
     - name: Setup rustup
