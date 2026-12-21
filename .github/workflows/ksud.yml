@@ -156,6 +156,9 @@ jobs:
         set_busybox_option RUNLEVEL n
         set_busybox_option ETHER_WAKE n
         set_busybox_option HUSH n
+        set_busybox_option SHELL_HUSH n
+        set_busybox_option FEATURE_SH_EMBEDDED_SCRIPTS n
+        set_busybox_option FEATURE_MTAB_SUPPORT n
         set_busybox_option SH_IS_HUSH n
         set_busybox_option BASH_IS_HUSH n
         set_busybox_option BASH_IS_NONE y
@@ -181,6 +184,9 @@ jobs:
         grep -qx 'CONFIG_SH_IS_ASH=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_SH_IS_HUSH=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_HUSH=y' "$BUSYBOX_DIR/.config"
+        ! grep -qx 'CONFIG_SHELL_HUSH=y' "$BUSYBOX_DIR/.config"
+        ! grep -qx 'CONFIG_FEATURE_SH_EMBEDDED_SCRIPTS=y' "$BUSYBOX_DIR/.config"
+        ! grep -qx 'CONFIG_FEATURE_MTAB_SUPPORT=y' "$BUSYBOX_DIR/.config"
         grep -qx 'CONFIG_BASH_IS_NONE=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_BASH_IS_HUSH=y' "$BUSYBOX_DIR/.config"
         ! grep -qx 'CONFIG_MKFS_MINIX=y' "$BUSYBOX_DIR/.config"
