@@ -269,7 +269,7 @@ jobs:
       run: |
         sudo apt-get update
         sudo apt-get install -y libclang-dev
-        LIBCLANG_SO="$(find /usr/lib -type f -o -type l | grep -E '/libclang\\.so(\\.|$)' | sort -V | tail -n 1)"
+        LIBCLANG_SO="$(find /usr/lib -name 'libclang.so*' -print -quit)"
         if [ -z "$LIBCLANG_SO" ]; then
           echo "::error::host libclang shared library was not installed"
           exit 1
