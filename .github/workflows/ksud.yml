@@ -133,9 +133,9 @@ jobs:
         guard_start = next((i for i, line in enumerate(mount_lines)
                             if "Android Bionic addmntent guard" in line), -1)
         if guard_start < 0:
-            mount_lines.insert(mtab_start, "#if ENABLE_FEATURE_MTAB_SUPPORT /* Android Bionic addmntent guard */\\n")
+            mount_lines.insert(mtab_start, "#if ENABLE_FEATURE_MTAB_SUPPORT /* Android Bionic addmntent guard */\n")
             ret_label += 1
-            mount_lines.insert(ret_label, "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */\\n")
+            mount_lines.insert(ret_label, "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */\n")
         else:
             guard_end = next((i for i in range(guard_start + 1, len(mount_lines))
                               if mount_lines[i].strip() == "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */"), -1)
