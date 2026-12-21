@@ -38,7 +38,7 @@ jobs:
           test -s "out/aarch64/${{ inputs.kmi }}_susfs_guard_lkm.ko"
 
       - name: Build susfs_guard_lkm.ko
-      if: steps.susfs-module-cache.outputs.cache-hit != 'true'
+        if: steps.susfs-module-cache.outputs.cache-hit != 'true'
         run: |
           set -e
 
