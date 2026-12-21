@@ -91,6 +91,7 @@ jobs:
         }
 
         # Disable applets/features that require unavailable Android kernel/libc
+        # getlogin_r is not exposed by Android Bionic, so disable logname too.
         # interfaces or architecture-specific SHA-NI acceleration.
         set_busybox_option PIE y
         set_busybox_option STATIC n
