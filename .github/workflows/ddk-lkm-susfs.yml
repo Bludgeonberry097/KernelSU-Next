@@ -35,7 +35,7 @@ jobs:
       - name: Verify cached SUSFS module
         if: steps.susfs-module-cache.outputs.cache-hit == 'true'
         run: |
-          test -s "out/aarch64/${{ inputs.kmi }}_susfs_guard_lkm.ko"
+          test -s "/github/workspace/out/aarch64/${{ inputs.kmi }}_susfs_guard_lkm.ko"
 
       - name: Build susfs_guard_lkm.ko
         if: steps.susfs-module-cache.outputs.cache-hit != 'true'
