@@ -105,6 +105,8 @@ jobs:
         set_busybox_option FEATURE_SYNC_FANCY n
         set_busybox_option FEATURE_SU_CHECKS_SHELLS n
         set_busybox_option FEATURE_SU_SYSLOG n
+        set_busybox_option FEATURE_UTMP n
+        set_busybox_option RUNLEVEL n
         set_busybox_option ADJTIMEX n
         set_busybox_option LOADFONT n
         set_busybox_option SETFONT n
