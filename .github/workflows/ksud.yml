@@ -122,20 +122,26 @@ jobs:
         # mtab code under a runtime constant, so exclude it at compile time.
         mount_path = root.parent / "util-linux" / "mount.c"
         mount_lines = mount_path.read_text().splitlines(keepends=True)
-        mtab_start = -1
-        ret_label = -1
-        for index, line in enumerate(mount_lines):
-            if line.strip() == "if (USE_MTAB && !rc && !(vfsflags & MS_REMOUNT)) {":
-                mtab_start = index
-            if line.strip() == "ret:":
-                ret_label = index
-        if mtab_start < 0 or ret_label < mtab_start:
+        mtab_start = next((i for i, line in enumerate(mount_lines)
+                           if line.strip() == "if (USE_MTAB && !rc && !(vfsflags & MS_REMOUNT)) {"), -1)
+        if mtab_start < 0:
             raise SystemExit("BusyBox mount mtab block not found")
-        if not any("Android Bionic addmntent guard" in line for line in mount_lines):
-            mount_lines.insert(mtab_start, "#if ENABLE_FEATURE_MTAB_SUPPORT /* Android Bionic addmntent guard */\n")
+        ret_label = next((i for i in range(mtab_start + 1, len(mount_lines))
+                          if mount_lines[i].strip() == "ret:"), -1)
+        if ret_label < 0:
+            raise SystemExit("BusyBox mount_it_now ret label not found after mtab block")
+        guard_start = next((i for i, line in enumerate(mount_lines)
+                            if "Android Bionic addmntent guard" in line), -1)
+        if guard_start < 0:
+            mount_lines.insert(mtab_start, "#if ENABLE_FEATURE_MTAB_SUPPORT /* Android Bionic addmntent guard */\\n")
             ret_label += 1
-            mount_lines.insert(ret_label, "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */\n")
-            mount_path.write_text("".join(mount_lines))
+            mount_lines.insert(ret_label, "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */\\n")
+        else:
+            guard_end = next((i for i in range(guard_start + 1, len(mount_lines))
+                              if mount_lines[i].strip() == "#endif /* ENABLE_FEATURE_MTAB_SUPPORT */"), -1)
+            if not (guard_start < mtab_start + 1 < guard_end < ret_label):
+                raise SystemExit("BusyBox addmntent guard is not scoped to the mtab block")
+        mount_path.write_text("".join(mount_lines))
         PY
         ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/ifconfig.c"
         ! grep -q "struct in6_ifreq {" "$BUSYBOX_DIR/networking/interface.c"
