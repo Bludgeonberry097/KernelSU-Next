@@ -1,0 +1,25 @@
+name: ARMv7 Smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Successful run containing the AArch64 LKM and ksuinit artifacts"
+        required: true
+        default: "50894794853"
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  build-armv7-ksud:
+    name: Build ARMv7 ksud (reuse existing LKM artifacts)
+    uses: ./.github/workflows/ksud.yml
+    with:
+      target: armv7-linux-androideabi
+      os: ubuntu-latest
+      pack_lkm: true
+      pack_ksuinit: true
+      source_run_id: ${{ inputs.source_run_id }}
