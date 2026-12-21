@@ -264,6 +264,19 @@ jobs:
           -o userspace/ksud/.lkm_image_bootstrap.o \
           userspace/ksud/src/lkm_image_bootstrap.S
 
+    - name: Install host libclang for ARMv7 bindgen
+      if: ${{ inputs.target == 'armv7-linux-androideabi' }}
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libclang-dev
+        LIBCLANG_SO="$(find /usr/lib -type f -o -type l | grep -E '/libclang\\.so(\\.|$)' | sort -V | tail -n 1)"
+        if [ -z "$LIBCLANG_SO" ]; then
+          echo "::error::host libclang shared library was not installed"
+          exit 1
+        fi
+        echo "LIBCLANG_PATH=$(dirname "$LIBCLANG_SO")" >> "$GITHUB_ENV"
+        echo "Using host libclang: $LIBCLANG_SO"
+
     - name: Build ksud
       env:
         ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
@@ -290,7 +303,7 @@ jobs:
           export CC_armv7_linux_androideabi="$CLANG"
           export CXX_armv7_linux_androideabi="${CLANG}++"
           export AR_armv7_linux_androideabi="$LLVM_BIN/llvm-ar"
-          export LIBCLANG_PATH="$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/lib64"
+          export LIBCLANG_PATH="${LIBCLANG_PATH:?host libclang path not configured}"
           export BINDGEN_EXTRA_CLANG_ARGS_armv7_linux_androideabi="--target=armv7a-linux-androideabi26 --sysroot=$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot -I$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include/arm-linux-androideabi -I$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/include"
           BUILTINS="$($CLANG --print-resource-dir)/lib/linux/libclang_rt.builtins-arm-android.a"
           export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384 -C link-arg=-Wno-unused-command-line-argument -C link-arg=$BUILTINS"
