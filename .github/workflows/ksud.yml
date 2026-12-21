@@ -82,11 +82,11 @@ jobs:
         set_busybox_option() {
           local name="$1"
           local value="$2"
-          sed -i -E "/^(CONFIG_\${name}=|# CONFIG_\${name} is not set$)/d" "$BUSYBOX_DIR/.config"
+          sed -i -E "/^(CONFIG_$name=|# CONFIG_$name is not set$)/d" "$BUSYBOX_DIR/.config"
           if [ "$value" = "y" ]; then
-            echo "CONFIG_\${name}=y" >> "$BUSYBOX_DIR/.config"
+            echo "CONFIG_$name=y" >> "$BUSYBOX_DIR/.config"
           else
-            echo "# CONFIG_\${name} is not set" >> "$BUSYBOX_DIR/.config"
+            echo "# CONFIG_$name is not set" >> "$BUSYBOX_DIR/.config"
           fi
         }
 
