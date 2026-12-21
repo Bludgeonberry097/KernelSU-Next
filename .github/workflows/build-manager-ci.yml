@@ -4,6 +4,7 @@ on:
   push:
     branches: [ "dev" ]
     paths:
+      - '.github/workflows/build-manager-ci.yml'
       - '.github/workflows/build-manager.yml'
       - '.github/workflows/build-lkm.yml'
       - '.github/workflows/ddk-lkm-ksu.yml'
