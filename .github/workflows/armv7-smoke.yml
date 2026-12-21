@@ -5,6 +5,7 @@ on:
     branches: ["dev"]
     paths:
       - ".github/workflows/armv7-smoke.yml"
+      - ".github/workflows/ksud.yml"
   workflow_dispatch:
     inputs:
       source_run_id:
