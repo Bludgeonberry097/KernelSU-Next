@@ -25,7 +25,20 @@ jobs:
       - name: Checkout source code
         uses: actions/checkout@v7
 
+      - name: Restore cached SUSFS module
+        id: susfs-module-cache
+        uses: actions/cache@v4
+        with:
+          path: out/aarch64/${{ inputs.kmi }}_susfs_guard_lkm.ko
+          key: susfs-lkm-${{ inputs.kmi }}-${{ inputs.ddk_release }}-${{ hashFiles('kernel/**', '.github/workflows/ddk-lkm-susfs.yml') }}
+
+      - name: Verify cached SUSFS module
+        if: steps.susfs-module-cache.outputs.cache-hit == 'true'
+        run: |
+          test -s "out/aarch64/${{ inputs.kmi }}_susfs_guard_lkm.ko"
+
       - name: Build susfs_guard_lkm.ko
+      if: steps.susfs-module-cache.outputs.cache-hit != 'true'
         run: |
           set -e
 

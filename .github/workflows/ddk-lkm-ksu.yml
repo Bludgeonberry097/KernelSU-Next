@@ -40,7 +40,23 @@ jobs:
     - name: Checkout source code
       uses: actions/checkout@v7
 
+    - name: Restore cached KernelSU modules
+      id: ksu-module-cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          out/aarch64/${{ inputs.kmi }}_kernelsu.ko
+          out/x86_64/${{ inputs.kmi }}_kernelsu.ko
+        key: kernelsu-lkm-${{ inputs.kmi }}-${{ inputs.ddk_release }}-${{ inputs.manager_package }}-${{ inputs.expected_manager_size }}-${{ inputs.expected_manager_hash }}-${{ hashFiles('kernel/**', 'uapi/**', '.github/workflows/ddk-lkm-ksu.yml') }}
+
+    - name: Verify cached KernelSU modules
+      if: steps.ksu-module-cache.outputs.cache-hit == 'true'
+      run: |
+        test -s "out/aarch64/${{ inputs.kmi }}_kernelsu.ko"
+        test -s "out/x86_64/${{ inputs.kmi }}_kernelsu.ko"
+
     - name: Build kernelsu.ko
+      if: steps.ksu-module-cache.outputs.cache-hit != 'true'
       env:
         MANAGER_PACKAGE: ${{ inputs.manager_package }}
         EXPECTED_MANAGER_SIZE: ${{ inputs.expected_manager_size }}
@@ -88,6 +104,7 @@ jobs:
         path: /github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko
 
     - name: Build kernelsu.ko for x64
+      if: steps.ksu-module-cache.outputs.cache-hit != 'true'
       env:
         MANAGER_PACKAGE: ${{ inputs.manager_package }}
         EXPECTED_MANAGER_SIZE: ${{ inputs.expected_manager_size }}
