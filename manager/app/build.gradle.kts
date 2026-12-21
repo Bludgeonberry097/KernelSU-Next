@@ -24,7 +24,12 @@ apksign {
 
 android {
     namespace = "com.rifsxd.ksunext"
-
+    defaultConfig {
+        ndk {
+            abiFilters += listOf("armeabi-v7a")
+        }
+    }
+    
     buildTypes {
         release {
             isMinifyEnabled = true
