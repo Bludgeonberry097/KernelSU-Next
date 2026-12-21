@@ -21,6 +21,10 @@ on:
         required: false
         type: boolean
         default: true
+      source_run_id:
+        required: false
+        type: string
+        default: ''
 jobs:
   build:
     runs-on: ${{ inputs.os }}
@@ -36,6 +40,9 @@ jobs:
 
     - name: Download artifacts
       uses: actions/download-artifact@v7
+      with:
+        run-id: ${{ inputs.source_run_id || github.run_id }}
+        github-token: ${{ github.token }}
     
     - name: Prepare ksu LKM files
       if: ${{ inputs.pack_lkm }}
