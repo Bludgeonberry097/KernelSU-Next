@@ -45,8 +45,8 @@ jobs:
       uses: actions/cache@v4
       with:
         path: |
-          out/aarch64/${{ inputs.kmi }}_kernelsu.ko
-          out/x86_64/${{ inputs.kmi }}_kernelsu.ko
+          /github/workspace/out/aarch64/${{ inputs.kmi }}_kernelsu.ko
+          /github/workspace/out/x86_64/${{ inputs.kmi }}_kernelsu.ko
         key: kernelsu-lkm-${{ inputs.kmi }}-${{ inputs.ddk_release }}-${{ inputs.manager_package }}-${{ inputs.expected_manager_size }}-${{ inputs.expected_manager_hash }}-${{ hashFiles('kernel/**', 'uapi/**', '.github/workflows/ddk-lkm-ksu.yml') }}
 
     - name: Verify cached KernelSU modules
